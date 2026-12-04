@@ -1,0 +1,365 @@
+R1. Planning – Screen Map, Route Map and Database Design
+
+A. Screen Map
+The application will contain the following screens:
+1. Login Screen – User login with email and password.
+2. Catalogue Screen – Displays all six saree designs.
+3. Item Details Screen – Displays saree details, price, stock, and save option.
+4. Order Screen – Customer details and order calculation.
+5. Saved Screen – Displays favourite saree designs.
+6. Orders Screen – Displays all customer orders.
+7. Report Screen – Displays sales and stock reports.
+8. Settings Screen – Provides dark mode settings.
+
+B. Route Map
+
+Login Screen
+    |
+    | Successful Login
+    v
+Home Screen
+    |
+    +---- Catalogue Tab
+    |        |
+    |        v
+    |     Item Details (/item)
+    |        |
+    |        v
+    |     Order Form (/order)
+    |        |
+    |        v
+    |     Save Order
+    |        |
+    |        v
+    |     Back to Catalogue
+    |
+    +---- Saved Tab
+    |
+    +---- Orders Tab
+    |        |
+    |        +---- Edit Order (/order)
+    |        |
+    |        +---- Cancel Order
+    |
+    +---- Report Tab
+    |
+    +---- Drawer
+             |
+             +---- Catalogue
+             +---- Saved
+             +---- Orders
+             +---- Report
+             +---- Settings (/settings)
+             +---- Sign Out
+
+C. SQLite Database Tables
+
+Table 1: sarees
+Column	                               Data Type	                     Description
+id	                                   INTEGER	                       Primary key
+name	                                 TEXT	                           Saree name
+category	                             TEXT	                       Single Ikat / Double Ikat
+price	                                 REAL	                           Saree price
+stock	                                 INTEGER	                     Available pieces
+
+Table 2: saved_items
+Column	                         Data Type	                Description
+id	                             INTEGER	                  Primary key
+saree_id	                       INTEGER	                   Saree ID
+name	                           TEXT                     	Saree name
+category	                       TEXT                       	Category
+price	                           REAL                     	Saree price
+
+Table 3: orders
+Column	                        Data Type	                  Description
+id	                            INTEGER	                    Primary key
+order_number	                  INTEGER	                    Order number
+saree_id	                      INTEGER                   	Saree ID
+saree_name	                    TEXT                      	Saree name
+customer_name                 	TEXT                      	Customer name
+mobile                        	TEXT                      	Mobile number
+quantity                      	INTEGER                  	Ordered quantity
+fall_pico	                      INTEGER	                       0 or 1
+total                         	REAL	                     Final order total
+status	                        TEXT	                     Active / Cancelled
+cancel_fee	                    REAL	                     Cancellation fee
+refund	                        REAL	                     Refund amount
+
+D. SharedPreferences Keys
+
+Key                            	Purpose
+isLoggedIn	                 Remember login status
+userEmail	                   Store logged-in email
+isDarkMode	                 Remember theme selection
+
+R2. Project Setup and Sign-in
+Project name: resham_gaanth
+
+Login credentials:
+- Email: hitendra@example.com
+- Password: patola123
+
+Login Screen Features
+- Email input field.
+- Password input field.
+- Show/hide password icon.
+- Next button.
+- Validation messages.
+- Provider for login state.
+
+Validation Rules
+Condition	                                                       Error Message
+Invalid email	                                                Enter a valid email
+Password                                      less than 6 characters	Password must be at least 6 characters
+Incorrect login details	                                   Incorrect email or password
+
+The email must contain @ followed by a dot.
+After successful login, the application navigates to the Home Screen. The login state is saved using SharedPreferences.
+
+R3. Application Shell and Navigation
+The application will use bottom navigation and a navigation drawer.
+
+Bottom Navigation Bar
+There will be four main sections:
+Tab	                               Function
+Catalogue	                     View saree designs
+Saved	                        View favourite sarees
+Orders	                      Manage customer orders
+Report                      	View business reports
+
+Navigation Drawer
+The drawer will contain:
+- Shop name: Resham Gaanth Patola
+- Email: hitendra@example.com
+- Catalogue
+- Saved
+- Orders
+- Report
+- Settings
+- Sign Out
+
+Named Routes
+The following routes must be created inside lib/app_routes.dart:
+Route	                            Screen
+/item	                        Item Details
+/order	                        Order Form
+/settings	                        Settings
+
+These routes will receive the required data through route arguments.
+
+R4. Catalogue
+The catalogue displays all six saree designs.
+
+Catalogue Categories
+Three tabs will be available:
+1. All
+2. Single Ikat
+3. Double Ikat
+
+GridView Layout
+- Below 600 pixels: 2 columns.
+- At 600 pixels or above: 4 columns.
+- Each card displays:
+  - Saree icon
+  - Saree name
+  - Price
+  - Available pieces
+  - Sold out message when stock is zero.
+
+Item Details Screen
+When the user taps a saree card, the details screen displays:
+- Saree name
+- Category
+- Price
+- Available pieces
+- Star button to save or remove from Saved
+- Order button
+If the stock is zero, the design should display Sold out, and a new order must not be accepted.
+
+R5. Order Form
+The order form is used to enter customer information and calculate the total price.
+Required Fields
+Field	                            Description
+Customer Name               	Customer's full name
+Mobile Number	                10-digit mobile number
+Quantity                     	Number of sarees (1–10)
+Fall and Pico                    	On/Off switch
+
+Validation Rules
+Field	                         Validation Error
+Customer              Name	Name must be at least 3 characters
+Mobile               Number	Enter a valid 10-digit mobile number
+Quantity	           Quantity must be a whole number from 1 to 10
+
+The mobile number must start with a digit between 6 and 9.
+Price Calculation
+Example
+Customer orders 2 Paan Bhat sarees with fall and pico.
+Description                            	Amount
+2 × ₹8,500	                           ₹17,000
+Fall and pico (2 × ₹350)               	₹700
+Discount	                               ₹0
+Final Total                           	₹17,700
+
+R6. Saved Items
+The Saved screen displays all saree designs marked with a star.
+Features
+1. Add a saree to Saved using the star icon.
+2. Remove a saree from Saved.
+3. Display the number of saved items as a badge on the Saved icon.
+4. Store saved items in SQLite.
+5. Restore a removed item using Undo.
+
+Messages:--
+
+When an item is removed:
+Removed (name) with an UNDO action.
+When there are no saved items:
+Nothing saved yet.
+Saved items must remain available after closing and reopening the application.
+
+R7. Orders Management
+The Orders screen displays all customer orders.
+
+Order List
+The application uses ListView.separated to display:
+
+Information	                                 Description
+Order Number	                          Order number starting from 1
+Item	                                        Saree name
+Quantity                                 	Number of pieces
+Customer	                                Customer name
+Total	                                      Final amount
+Status	                                Active / Cancelled
+
+Edit Order
+When the user taps an active order:
+- Open the order form.
+- Display existing customer details.
+- Allow changes to quantity and other fields.
+- Keep the same order number.
+- Check stock while ignoring the old order's reserved quantity.
+- Update the existing order instead of creating a new one.
+
+Cancel Order
+When the user presses Cancel, a bottom sheet appears.
+
+It displays:
+- Order total
+- Cancellation fee (15%)
+- Refund amount (85%)
+- Confirm Cancel button
+- Keep Order button
+
+Cancellation Formula:-
+Description	                             Amount
+Order Total	                            ₹30,500
+Cancellation Fee (15%)	                ₹4,575
+Refund (85%)	                          ₹25,925
+
+After confirmation:
+- Order status becomes Cancelled.
+- Cancellation fee is stored.
+- Refund amount is stored.
+- Sarees are returned to available stock.
+- The order remains in the order history.
+
+R8. Report and Settings
+A. Report Screen
+The Report screen displays business information.
+
+It includes:
+1. Total active orders.
+2. Single Ikat pieces sold.
+3. Double Ikat pieces sold.
+4. Total active order amount.
+5. Total cancellation fees collected.
+6. Best-selling saree.
+The best-selling saree is the design with the highest number of pieces sold in active orders.
+
+When there are no orders, the application displays:
+No orders yet.
+All report values should initially be zero.
+B. Settings Screen
+The Settings screen contains a Dark Mode switch.
+
+Features:
+- Enable dark mode.
+- Disable dark mode.
+- Save the selected theme using SharedPreferences.
+- Restore the selected theme when the application restarts.
+
+R9. Offline Database
+The application uses SQLite through the sqflite package to store data locally.
+DatabaseHelper
+A DatabaseHelper class will manage:
+- Database creation.
+- Table creation.
+- Insert operations.
+- Update operations.
+- Delete operations.
+- Fetch operations.
+- Stock updates.
+- Order cancellation.
+
+Model Classes
+The application will use model classes for orders and saved items.
+Each model must contain:
+- toMap() – Converts object data into a Map for SQLite.
+- fromMap() – Converts SQLite data into an object.
+
+Offline Functionality
+The following data must remain available after restarting the application:
+- Customer orders.
+- Order numbers.
+- Order status.
+- Saved sarees.
+- Cancellation fees.
+- Refund amounts.
+- Remaining stock.
+
+Loading and Error Handling
+Saved and Orders screens must display three possible states:
+State                                  	Display
+Loading	                      Circular progress indicator
+Empty	                      Nothing saved yet / No orders yet
+Error                      	Could not load data with Retry button
+
+Database operations should use try...catch to handle errors safely.
+
+R10. Live on the Web
+The Flutter application must also work in a web browser.
+
+Step 1: Add Web SQLite Package
+Run this command:
+flutter pub add sqflite_common_ffi_web
+
+Step 2: Setup Web Database
+Run:
+dart run sqflite_common_ffi_web:setup
+Keep the two files generated inside the web/ folder.
+
+Step 3: Configure Database in main.dart
+import 'package:flutter/foundation.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+import 'package:sqflite/sqflite.dart';
+
+void main() {
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
+
+  runApp(const MyApp());
+}
+
+Step 4: Build Flutter Web
+flutter build web --release --base-href /resham-gaanth-patola/
+
+Step 5: Deploy on GitHub Pages
+1. Create a public GitHub repository named resham-gaanth-patola.
+2. Copy the contents of build/web into the docs/ folder.
+3. Push the project to GitHub.
+4. Open repository Settings.
+5. Open Pages.
+6. Select the deployment source and choose the main branch and /docs folder.
+7. Save the settings.
