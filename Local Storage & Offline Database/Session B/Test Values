@@ -1,0 +1,210 @@
+T1 – Login Validation
+What to do:
+- Enter email: hitendra@shop
+- Enter the correct password.
+- Click Next.
+- Then enter the correct email with password wrong123.
+
+Expected output:
+- First attempt: Enter a valid email
+- Second attempt: Incorrect email or password
+
+T2 – Check Catalogue, Saved and Orders
+What to do:
+1. Login using the correct credentials.
+2. Open Catalogue.
+3. Open Saved.
+4. Open Orders.
+
+Expected output:
+- Catalogue displays 6 saree cards.
+- Saved displays Nothing saved yet.
+- Orders displays No orders yet.
+
+T3 – Saved Items and Undo
+What to do:
+1. Open Paan Bhat and click the star icon.
+2. Open Nari Kunjar and click the star icon.
+3. Open Saved.
+4. Remove Paan Bhat.
+5. Click UNDO.
+6. Remove Nari Kunjar.
+
+T4 – Order Form Validation
+What to do:
+
+Select Ratan Chowk and enter:
+Field                        	Value
+Customer Name                 	Om
+Mobile	                      12345
+Quantity	                       0
+
+Click Save.
+Expected output:
+
+The application must display these three errors:
+1. Name must be at least 3 characters.
+2. Enter a valid 10-digit mobile number.
+3. Quantity must be a whole number from 1 to 10.
+No order should be saved.
+
+Expected output:
+- After saving both sarees, badge displays 2.
+- UNDO restores Paan Bhat.
+- After removing Nari Kunjar, only Paan Bhat remains.
+- Saved badge displays 1.
+
+T5 – Place Paan Bhat Order
+What to do:
+Field	                        Value
+Saree                      	Paan Bhat
+Customer	                    Meena
+Mobile                    	9000000001
+Quantity                      	2
+Fall and Pico                 	ON 
+
+Price calculation:
+Description	                                 Amount
+2 × ₹8,500	                                ₹17,000
+Fall and Pico (2 × ₹350)	                    ₹700
+Discount	                                     ₹0
+Total	                                       ₹17,700
+
+Order 1 saved.
+Final amount: ₹17,700.00
+Remaining Paan Bhat stock: 2 pieces.
+
+T6 – Place Nari Kunjar Order
+What to do:
+Field	                       Value
+Saree	                    Nari Kunjar
+Customer	                   Kiran
+Mobile	                   9000000002
+Quantity	                     1
+Fall and Pico                	OFF
+
+Price calculation:
+Description	                        Amount
+1 × ₹32,000	                       ₹32,000
+Discount	                         -₹1,500
+Total	                             ₹30,500
+
+Order 2 saved.
+Final amount: ₹30,500.00
+Remaining Nari Kunjar stock: 1 piece.
+
+T7 – Check Stock Limit
+What to do:
+Field	                      Value
+Saree                   	Nari Kunjar
+Customer	                  Farhan
+Mobile	                   9000000003
+Quantity	                     2
+
+Click Save.
+Expected output:
+Order rejected
+Only 1 left of Nari Kunjar
+- Order must not be saved.
+- No order number should be generated.
+- Existing stock must remain 1.
+
+T8 – Place Chhabdi Bhat Order
+What to do:
+Field                       	Value
+Saree	                    Chhabdi Bhat
+Customer	                    Leela
+Mobile	                    9000000004
+Quantity                       	4
+Fall and Pico	                  ON
+
+Price calculation:
+Description	                          Amount
+4 × ₹9,200	                         ₹36,800
+Discount	                           -₹1,500
+Fall and Pico (4 × ₹350)	           +₹1,400
+Total	                               ₹36,700
+
+Expected result
+Order 3 saved.
+Final amount: ₹36,700.00
+Remaining Chhabdi Bhat stock: 0 pieces.
+
+T9 – Edit Existing Order
+What to do:
+1. Open Orders.
+2. Select Order 1.
+3. Change quantity from 2 to 3.
+4. Click Save Changes.
+
+Price calculation:
+Description	                  Amount
+3 × ₹8,500	                 ₹25,500
+Discount	                   -₹1,500
+Fall and Pico (3 × ₹350)	   +₹1,050
+Total                       	₹25,050
+
+Expected result
+- Order number remains 1.
+- New total is ₹25,050.00.
+- Old total was ₹17,700.00.
+- Order must be updated, not duplicated.
+Remaining Paan Bhat stock: 1 piece.
+
+T10 – Cancel Order
+What to do:
+1. Open Orders.
+2. Select Order 2.
+3. Click Cancel.
+4. Check cancellation fee and refund.
+5. Click Confirm Cancel.
+
+Description	                  Amount
+Order Total	                  ₹30,500
+Cancellation Fee	            ₹4,575
+Refund	                      ₹25,925
+
+Expected result
+- Order 2 status becomes Cancelled.
+- Cancellation fee is ₹4,575.00.
+- Refund is ₹25,925.00.
+- Nari Kunjar stock returns to 2 pieces.
+
+T11 – Check Business Report
+What to do:
+
+Open the Report tab.
+Expected output:
+Report Details	                    Expected Value
+Active Orders	                            2
+Single Ikat Pieces	                      7
+Double Ikat Pieces	                      0
+Active Order Amount	                   ₹61,750
+Cancellation Fees                      	₹4,575
+Best Seller	                         Chhabdi Bhat
+
+T12 – Dark Mode, Data Persistence and Responsive Design
+What to do:
+1. Open Settings.
+2. Enable Dark Mode.
+3. Close the browser tab.
+4. Reopen the live application.
+5. Check whether login and dark mode are remembered.
+6. Set browser width to 360 pixels.
+7. Check the catalogue.
+8. Change browser width to 800 pixels.
+9. Check the catalogue again.
+10. Sign out.
+11. Reload the application.
+
+Expected output:
+- User remains signed in after reopening.
+- Dark mode remains enabled.
+- Paan Bhat remains saved.
+- Order 1 remains active with ₹25,050.
+- Order 2 remains Cancelled.
+- Order 3 remains active with ₹36,700.
+- At 360 pixels, catalogue displays 2 columns.
+- At 800 pixels, catalogue displays 4 columns.
+- No screen overflow.
+- After Sign Out and reload, the Login screen appears.
