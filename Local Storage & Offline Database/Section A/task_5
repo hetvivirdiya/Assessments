@@ -1,0 +1,20 @@
+5.Explain why SharedPreferences is appropriate for storing the last delivery address but not for the order history. What specific structural limitation of 
+SharedPreferences causes it to fail when the data has multiple fields per record, and what does SQLite offer that resolves this?
+
+Answer:
+
+SharedPreferences is appropriate for storing the last delivery address because it is a small piece of simple key-value data that must remain available after the app
+restarts.
+
+await prefs.setString(
+  'delivery_address',
+  'Rajkot, Gujarat',
+);
+
+It is not suitable for complete order history because each order contains multiple fields, such as item name, quantity, and timestamp.
+
+SharedPreferences mainly stores simple key-value pairs and does not provide relational tables, structured records, or SQL queries.
+
+SQLite solves this problem by storing records in tables with separate columns. Each order can have its own ID, item name, quantity, and timestamp.
+
+SQLite also supports inserting, updating, deleting, and querying records, making it suitable for managing a large order history.
