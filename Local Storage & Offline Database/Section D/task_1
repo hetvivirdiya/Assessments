@@ -1,0 +1,5 @@
+1.Exact prompt given to the AI
+
+Write a Flutter program using sqflite that stores food orders in SQLite with id (auto-increment INTEGER), item_name (TEXT), and quantity (INTEGER).
+Insert at least three hardcoded sample records only when the table is empty. Display all records in a ListView. Let the user tap a record to update
+its quantity through a dialog, and provide a delete button for each record. Use async/await correctly and refresh the UI after updates and deletes.
