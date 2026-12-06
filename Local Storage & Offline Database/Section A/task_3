@@ -1,0 +1,41 @@
+3.Justify the choice of GridView.builder for the Home tab and ListView.builder for the Search results screen. Explain how the crossAxisCount and itemExtent properties
+affect scroll performance, and describe what happens if Column is used instead of a builder constructor for a list of 200 items.
+
+Answer:
+
+GridView.builder is suitable for the Home tab because restaurants need to appear in a two-column grid. It builds items lazily, meaning only the visible items and 
+nearby items are built as needed.
+
+ListView.builder is suitable for Search results because the restaurants must appear in a single-column scrollable list. It also creates list items lazily, improving
+memory usage and scrolling performance.
+
+The crossAxisCount property specifies the number of columns in a grid.
+
+GridView.builder(
+  gridDelegate:
+      const SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+  ),
+  itemCount: restaurants.length,
+  itemBuilder: (context, index) {
+    return RestaurantCard(
+      restaurant: restaurants[index],
+    );
+  },
+);
+
+The itemExtent property specifies the fixed main-axis size of each list item. It helps Flutter calculate item positions more efficiently when all items have the 
+same height.
+
+ListView.builder(
+  itemExtent: 100,
+  itemCount: restaurants.length,
+  itemBuilder: (context, index) {
+    return ListTile(
+      title: Text(restaurants[index].name),
+    );
+  },
+);
+
+If a Column is used for 200 items, Flutter attempts to build all 200 widgets at once. This increases memory usage and may cause poor performance. A Column also 
+does not provide scrolling by itself.
