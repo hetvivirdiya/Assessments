@@ -1,0 +1,21 @@
+4.How does maintaining selectedIndex using setState in the parent widget differ from managing it through a Provider? What specific problem arises when setState alone 
+is used and the user deep-links directly into the Orders tab from a push notification?
+
+Answer:
+
+Using setState, the selected tab index is maintained inside a widget's local state. When the index changes, Flutter rebuilds the relevant widget.
+
+Using Provider, the selected index can be maintained in a shared state object. Multiple widgets can access and update the same state without passing it through
+multiple constructors.
+
+For example, Provider can store:
+
+int selectedIndex = 0;
+
+The bottom navigation bar updates this value when the user selects a tab.
+
+Problem with setState: If the user opens the Orders tab directly from a push notification, the app must update the selected tab index and display the Orders screen.
+If the index is only maintained locally, the notification handler may not have access to the correct widget state. The app could open the wrong tab or fail to 
+synchronize the displayed screen.
+
+Provider allows shared navigation state to be updated from the notification handler and the navigation bar.
