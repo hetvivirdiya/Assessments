@@ -1,0 +1,6 @@
+3.3–4 line note: what I changed and why
+
+The original delete function did not use await for the SQLite delete, so the UI could refresh before the database operation finished.
+I added await and reload the records only after the database operation completes.
+I also added error handling and a loading state so database failures are shown instead of leaving the screen stuck.
+The sample records are inserted only when the table is empty, preventing duplicates after app restarts.
