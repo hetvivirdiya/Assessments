@@ -1,0 +1,21 @@
+1. Project folder structure
+Create a Flutter project named food_bookmarks:
+food_bookmarks/
+│
+├── pubspec.yaml
+│
+└── lib/
+    ├── main.dart
+    ├── food_item.dart
+    ├── database_helper.dart
+    ├── food_detail_screen.dart
+    └── saved_screen.dart
+
+2. Add dependencies
+Open pubspec.yaml and add these dependencies under dependencies:
+dependencies:
+  flutter:
+    sdk: flutter
+
+  sqflite: ^2.4.2
+  path: ^1.9.1
