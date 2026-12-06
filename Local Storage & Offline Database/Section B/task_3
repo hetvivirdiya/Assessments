@@ -1,0 +1,106 @@
+3.Restaurant Browser with Favourites via Gesture
+
+import 'package:flutter/material.dart';
+
+class Restaurant {
+  final String name;
+  final String cuisine;
+
+  const Restaurant(this.name, this.cuisine);
+}
+
+const restaurants = [
+  Restaurant('Pizza Palace', 'Italian'),
+  Restaurant('Burger House', 'Fast Food'),
+  Restaurant('Spice Garden', 'Indian'),
+  Restaurant('Sushi World', 'Japanese'),
+  Restaurant('Taco Corner', 'Mexican'),
+];
+
+class RestaurantBrowser extends StatefulWidget {
+  const RestaurantBrowser({super.key});
+
+  @override
+  State<RestaurantBrowser> createState() =>
+      _RestaurantBrowserState();
+}
+
+class _RestaurantBrowserState
+    extends State<RestaurantBrowser> {
+  int selectedIndex = 0;
+
+  final List<Restaurant> favourites = [];
+
+  void addFavourite(Restaurant restaurant) {
+    if (favourites.any(
+      (item) => item.name == restaurant.name,
+    )) {
+      return;
+    }
+
+    setState(() {
+      favourites.add(restaurant);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${restaurant.name} added to favourites'),
+      ),
+    );
+  }
+
+  Widget restaurantList(List<Restaurant> items) {
+    return ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final restaurant = items[index];
+
+        return GestureDetector(
+          onLongPress: () {
+            addFavourite(restaurant);
+          },
+          child: Card(
+            child: ListTile(
+              title: Text(restaurant.name),
+              subtitle: Text(restaurant.cuisine),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Restaurant Browser'),
+      ),
+      body: selectedIndex == 0
+          ? restaurantList(restaurants)
+          : favourites.isEmpty
+              ? const Center(
+                  child: Text('No favourites yet'),
+                )
+              : restaurantList(favourites),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: selectedIndex,
+        onTap: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.restaurant),
+            label: 'Restaurants',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite),
+            label: 'Favourites',
+          ),
+        ],
+      ),
+    );
+  }
+}
