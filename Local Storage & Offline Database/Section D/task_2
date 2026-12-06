@@ -1,0 +1,255 @@
+2.AI’s original code
+
+Future<void> deleteOrder(int id) async {
+  db.delete('orders', where: 'id = ?', whereArgs: [id]);
+  setState(() {
+    orders.removeWhere((order) => order['id'] == id);
+  });
+}
+
+Corrected version — lib/main.dart
+Add these dependencies to pubspec.yaml:
+dependencies:
+  flutter:
+    sdk: flutter
+  sqflite: ^2.4.2
+  path: ^1.9.1
+
+Then run flutter pub get.
+
+import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+void main() {
+  runApp(const FoodOrdersApp());
+}
+
+class FoodOrdersApp extends StatelessWidget {
+  const FoodOrdersApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Food Orders',
+      theme: ThemeData(colorSchemeSeed: Colors.orange, useMaterial3: true),
+      home: const OrdersPage(),
+    );
+  }
+}
+
+class OrdersPage extends StatefulWidget {
+  const OrdersPage({super.key});
+
+  @override
+  State<OrdersPage> createState() => _OrdersPageState();
+}
+
+class _OrdersPageState extends State<OrdersPage> {
+  Database? _database;
+  List<Map<String, Object?>> _orders = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeDatabase();
+  }
+
+  Future<void> _initializeDatabase() async {
+    try {
+      final dbPath = p.join(await getDatabasesPath(), 'food_orders.db');
+
+      final db = await openDatabase(
+        dbPath,
+        version: 1,
+        onCreate: (database, version) async {
+          await database.execute('''
+            CREATE TABLE orders (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              item_name TEXT NOT NULL,
+              quantity INTEGER NOT NULL
+            )
+          ''');
+        },
+      );
+
+      _database = db;
+
+      final existingOrders = await db.query('orders');
+      if (existingOrders.isEmpty) {
+        await db.insert('orders', {'item_name': 'Veg Burger', 'quantity': 2});
+        await db.insert('orders', {'item_name': 'Pizza', 'quantity': 1});
+        await db.insert('orders', {'item_name': 'Sandwich', 'quantity': 3});
+      }
+
+      await _loadOrders();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not open the database: $e';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _loadOrders() async {
+    final db = _database;
+    if (db == null) return;
+
+    try {
+      final rows = await db.query('orders', orderBy: 'id DESC');
+      if (!mounted) return;
+      setState(() {
+        _orders = rows;
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not load orders: $e';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _updateQuantity(Map<String, Object?> order) async {
+    final controller = TextEditingController(
+      text: order['quantity'].toString(),
+    );
+    final formKey = GlobalKey<FormState>();
+
+    final newQuantity = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Update ${order['item_name']}'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'New quantity'),
+            validator: (value) {
+              final quantity = int.tryParse(value ?? '');
+              if (quantity == null || quantity <= 0) {
+                return 'Enter a positive whole number';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(
+                  dialogContext,
+                  int.parse(controller.text.trim()),
+                );
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+
+    if (newQuantity == null) return;
+
+    final db = _database;
+    if (db == null) return;
+
+    try {
+      await db.update(
+        'orders',
+        {'quantity': newQuantity},
+        where: 'id = ?',
+        whereArgs: [order['id']],
+      );
+      await _loadOrders();
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Quantity updated')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Update failed: $e')),
+      );
+    }
+  }
+
+  Future<void> _deleteOrder(int id) async {
+    final db = _database;
+    if (db == null) return;
+
+    try {
+      await db.delete(
+        'orders',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+
+      await _loadOrders();
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Order deleted')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Delete failed: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Food Orders')),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text(_error!))
+              : _orders.isEmpty
+                  ? const Center(child: Text('No orders found'))
+                  : ListView.builder(
+                      itemCount: _orders.length,
+                      itemBuilder: (context, index) {
+                        final order = _orders[index];
+
+                        return ListTile(
+                          title: Text(order['item_name'].toString()),
+                          subtitle: Text(
+                            'Quantity: ${order['quantity']}',
+                          ),
+                          onTap: () => _updateQuantity(order),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: 'Delete order',
+                            onPressed: () => _deleteOrder(
+                              order['id'] as int,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _database?.close();
+    super.dispose();
+  }
+}
