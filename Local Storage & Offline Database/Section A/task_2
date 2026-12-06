@@ -1,0 +1,118 @@
+2.Compare using a TextFormField inside a Form widget with a GlobalKey versus writing manual validation logic inside setState. In this checkout context, what specific
+advantage does the Form widget approach offer, and when might manual validation still be the better choice?
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: DeliveryForm(),
+  ));
+}
+
+class DeliveryForm extends StatefulWidget {
+  const DeliveryForm({super.key});
+
+  @override
+  State<DeliveryForm> createState() =>
+      _DeliveryFormState();
+}
+
+class _DeliveryFormState extends State<DeliveryForm> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _addressController = TextEditingController();
+  final _phoneController = TextEditingController();
+
+  String? submittedAddress;
+  String? submittedPhone;
+
+  @override
+  void dispose() {
+    _addressController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void submitForm() {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        submittedAddress = _addressController.text.trim();
+        submittedPhone = _phoneController.text.trim();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Delivery Address'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _addressController,
+                    decoration: const InputDecoration(
+                      labelText: 'Delivery Address',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null ||
+                          value.trim().isEmpty) {
+                        return 'Address is required';
+                      }
+
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone Number',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null ||
+                          !RegExp(r'^[0-9]{10}$')
+                              .hasMatch(value)) {
+                        return 'Enter exactly 10 digits';
+                      }
+
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: submitForm,
+                    child: const Text('Submit'),
+                  ),
+                ],
+              ),
+            ),
+            if (submittedAddress != null) ...[
+              const SizedBox(height: 30),
+              const Text(
+                'Order Confirmation',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text('Address: $submittedAddress'),
+              Text('Phone: $submittedPhone'),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
