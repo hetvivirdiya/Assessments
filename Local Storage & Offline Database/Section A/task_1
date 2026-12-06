@@ -1,0 +1,123 @@
+1.Why should the restaurant's data be passed through navigation arguments rather than making a fresh network call on the detail screen? Describe the Flutter approach
+you would use, and explain one trade-off this introduces when the dataset is very large.
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const RestaurantApp());
+}
+
+class RestaurantApp extends StatelessWidget {
+  const RestaurantApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: const RestaurantHome(),
+    );
+  }
+}
+
+class Restaurant {
+  final String name;
+  final String cuisine;
+  final double rating;
+  final String deliveryTime;
+
+  const Restaurant({
+    required this.name,
+    required this.cuisine,
+    required this.rating,
+    required this.deliveryTime,
+  });
+}
+
+const List<Restaurant> restaurants = [
+  Restaurant(
+    name: 'Pizza Palace',
+    cuisine: 'Italian',
+    rating: 4.5,
+    deliveryTime: '25 minutes',
+  ),
+  Restaurant(
+    name: 'Burger House',
+    cuisine: 'Fast Food',
+    rating: 4.2,
+    deliveryTime: '30 minutes',
+  ),
+  Restaurant(
+    name: 'Spice Garden',
+    cuisine: 'Indian',
+    rating: 4.8,
+    deliveryTime: '20 minutes',
+  ),
+];
+
+class RestaurantHome extends StatelessWidget {
+  const RestaurantHome({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Restaurants'),
+      ),
+      body: ListView.builder(
+        itemCount: restaurants.length,
+        itemBuilder: (context, index) {
+          final restaurant = restaurants[index];
+
+          return Card(
+            child: ListTile(
+              title: Text(restaurant.name),
+              subtitle: Text(restaurant.cuisine),
+              trailing: Text('${restaurant.rating}'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        RestaurantDetail(
+                      restaurant: restaurant,
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class RestaurantDetail extends StatelessWidget {
+  final Restaurant restaurant;
+
+  const RestaurantDetail({
+    super.key,
+    required this.restaurant,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Restaurant Details'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Name: ${restaurant.name}'),
+            Text('Cuisine: ${restaurant.cuisine}'),
+            Text('Rating: ${restaurant.rating}'),
+            Text('Delivery Time: ${restaurant.deliveryTime}'),
+          ],
+        ),
+      ),
+    );
+  }
+}
