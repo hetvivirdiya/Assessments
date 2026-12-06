@@ -1,0 +1,42 @@
+6.Walk through the asynchronous sequence of the delete operation: how you call the database method, how you update the widget's state, and how you handle the scenario
+where the database throws an exception midway through the operation.
+
+Answer:
+
+The delete operation should be performed asynchronously because database operations may take time.
+
+The correct sequence is:
+1. Call the SQfLite delete method using await.
+2. Wait for the database operation to complete.
+3. If deletion succeeds, update the widget's state using setState.
+4. Remove the deleted order from the displayed list.
+5. If an exception occurs, catch it and display an error message instead of removing the order from the UI.
+
+Future<void> deleteOrder(int id) async {
+  try {
+    await database.delete(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      orders.removeWhere(
+        (order) => order['id'] == id,
+      );
+    });
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Failed to delete order: $e'),
+      ),
+    );
+  }
+}
+
+The database operation must succeed before removing the record from the UI. Otherwise, the screen could show that an order was deleted even though it 
+still exists in SQfLite.
