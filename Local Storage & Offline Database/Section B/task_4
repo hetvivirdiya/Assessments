@@ -1,0 +1,297 @@
+4.Saved Orders Screen with SQLite Persistence
+
+Step 1: Add dependencies
+Add the following to your pubspec.yaml:
+dependencies:
+  flutter:
+    sdk: flutter
+
+  sqflite: ^2.4.2
+  path: ^1.9.1
+
+Step 2: Create the SQLite database
+Create lib/database.dart:
+
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+class OrderDatabase {
+  static final OrderDatabase instance =
+      OrderDatabase._();
+
+  OrderDatabase._();
+
+  Database? _database;
+
+  Future<Database> get database async {
+    if (_database != null) {
+      return _database!;
+    }
+
+    final dbPath = await getDatabasesPath();
+
+    _database = await openDatabase(
+      join(dbPath, 'orders.db'),
+      version: 1,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE orders(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_name TEXT NOT NULL,
+            quantity INTEGER NOT NULL
+          )
+        ''');
+      },
+    );
+
+    return _database!;
+  }
+
+  Future<int> insertOrder(
+    String name,
+    int quantity,
+  ) async {
+    final db = await database;
+
+    return db.insert('orders', {
+      'item_name': name,
+      'quantity': quantity,
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> getOrders() async {
+    final db = await database;
+
+    return db.query('orders', orderBy: 'id DESC');
+  }
+
+  Future<int> deleteOrder(int id) async {
+    final db = await database;
+
+    return db.delete(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+}
+
+Step 3: Create the Place Order screen
+Create lib/place_order.dart:
+
+import 'package:flutter/material.dart';
+import 'database.dart';
+
+class PlaceOrderScreen extends StatefulWidget {
+  const PlaceOrderScreen({super.key});
+
+  @override
+  State<PlaceOrderScreen> createState() =>
+      _PlaceOrderScreenState();
+}
+
+class _PlaceOrderScreenState
+    extends State<PlaceOrderScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _quantityController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _quantityController.dispose();
+    super.dispose();
+  }
+
+  Future<void> saveOrder() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    try {
+      await OrderDatabase.instance.insertOrder(
+        _nameController.text.trim(),
+        int.parse(_quantityController.text),
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Order saved')),
+      );
+
+      Navigator.pushNamed(context, '/orders');
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Place Order')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Item Name',
+                ),
+                validator: (value) {
+                  if (value == null ||
+                      value.trim().isEmpty) {
+                    return 'Enter item name';
+                  }
+                  return null;
+                },
+              ),
+              TextFormField(
+                controller: _quantityController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Quantity',
+                ),
+                validator: (value) {
+                  final quantity = int.tryParse(
+                    value ?? '',
+                  );
+
+                  if (quantity == null || quantity <= 0) {
+                    return 'Enter a positive integer';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: saveOrder,
+                child: const Text('Save Order'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Step 4: Create the My Orders screen
+Create lib/my_orders.dart:
+
+import 'package:flutter/material.dart';
+import 'database.dart';
+
+class MyOrdersScreen extends StatefulWidget {
+  const MyOrdersScreen({super.key});
+
+  @override
+  State<MyOrdersScreen> createState() =>
+      _MyOrdersScreenState();
+}
+
+class _MyOrdersScreenState extends State<MyOrdersScreen> {
+  List<Map<String, dynamic>> orders = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadOrders();
+  }
+
+  Future<void> loadOrders() async {
+    try {
+      final result =
+          await OrderDatabase.instance.getOrders();
+
+      if (!mounted) return;
+
+      setState(() {
+        orders = result;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  Future<void> deleteOrder(int id) async {
+    try {
+      await OrderDatabase.instance.deleteOrder(id);
+
+      if (!mounted) return;
+
+      setState(() {
+        orders.removeWhere(
+          (order) => order['id'] == id,
+        );
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Delete failed: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Orders')),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : orders.isEmpty
+              ? const Center(child: Text('No orders yet'))
+              : ListView.builder(
+                  itemCount: orders.length,
+                  itemBuilder: (context, index) {
+                    final order = orders[index];
+
+                    return ListTile(
+                      title: Text(order['item_name']),
+                      subtitle: Text(
+                        'Quantity: ${order['quantity']}',
+                      ),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete),
+                        onPressed: () {
+                          deleteOrder(order['id']);
+                        },
+                      ),
+                    );
+                  },
+                ),
+    );
+  }
+}
+
+Step 5: Define named routes
+Create lib/main.dart:
+
+import 'package:flutter/material.dart';
+import 'place_order.dart';
+import 'my_orders.dart';
+
+void main() {
+  runApp(const MaterialApp(
+    debugShowCheckedModeBanner: false,
+    initialRoute: '/',
+    routes: {
+      '/': (context) => const PlaceOrderScreen(),
+      '/orders': (context) => const MyOrdersScreen(),
+    },
+  ));
+}
